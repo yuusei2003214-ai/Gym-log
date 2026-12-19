@@ -1,0 +1,119 @@
+```html
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Gym Log A/B</title>
+
+  <!-- スマホのアプリ化（PWA）メタタグ -->
+  <meta name="theme-color" content="#F5F5F2">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Gym Log">
+  <!-- シンプルなフラットSVGアイコン（チャコール背景＋白のバーベルマーク） -->
+  <link id="app-icon-link" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%231A1A18'/%3E%3Cpath d='M36 90h18m72 0h18M54 90h72M54 64v52m72-52v52M40 74v32m100-32v32' stroke='%23FFFFFF' stroke-width='13' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
+  <link id="apple-icon-link" rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%231A1A18'/%3E%3Cpath d='M36 90h18m72 0h18M54 90h72M54 64v52m72-52v52M40 74v32m100-32v32' stroke='%23FFFFFF' stroke-width='13' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: [
+              '-apple-system',
+              'BlinkMacSystemFont',
+              '"Hiragino Sans"',
+              '"Hiragino Kaku Gothic ProN"',
+              '"Noto Sans JP"',
+              '"Yu Gothic"',
+              'sans-serif'
+            ]
+          },
+          colors: {
+            paper: '#F5F5F2',
+            surface: '#FFFFFF',
+            line: '#DFDFDA',
+            ink: '#1A1A18',
+            muted: '#6B6B65',
+            easy: '#2D5A3D',
+            ok: '#3B526B',
+            fail: '#9E3E33',
+            skip: '#787872'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    body {
+      background-color: #F5F5F2;
+      color: #1A1A18;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .safe-bottom {
+      padding-bottom: env(safe-area-inset-bottom, 12px);
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in { animation: fadeIn 0.16s ease-out forwards; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-[#1A1A18]/10">
+
+  <!-- ヘッダー -->
+  <header class="sticky top-0 z-30 bg-[#F5F5F2] border-b border-[#DFDFDA] px-4 py-3">
+    <div class="max-w-lg mx-auto flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-7 h-7 rounded-[6px] bg-[#1A1A18] flex items-center justify-center">
+          <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M3 10h2m14 0h2M6 10h12M6 7v6m12-6v6M4 8v4m16-4v4"/>
+          </svg>
+        </div>
+        <h1 class="text-base font-bold tracking-tight text-[#1A1A18] leading-none">Gym Log</h1>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="btn-open-install" type="button" class="text-[11px] font-medium px-2.5 py-1 rounded-[6px] bg-white border border-[#DFDFDA] text-[#1A1A18] hover:bg-[#ECECE8] transition active:opacity-80">
+          ホーム画面に追加
+        </button>
+        <div id="header-badge" class="text-[11px] font-bold px-2 py-1 rounded-[6px] bg-[#1A1A18] text-white tabular-nums">
+          次回: A
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- メインコンテンツ -->
+  <main class="flex-1 max-w-lg w-full mx-auto px-4 pt-4 pb-24">
+
+    <!-- タブ1: 今日のトレーニング -->
+    <section id="tab-today" class="space-y-3">
+      <!-- 今日のメニュー切り替えバー -->
+      <div class="bg-white border border-[#DFDFDA] rounded-[10px] p-3.5">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <p class="text-[11px] font-medium text-[#6B6B65]">今回のメニュー</p>
+            <h2 id="today-menu-title" class="text-2xl font-bold text-[#1A1A18] tracking-tight leading-tight mt-0.5">Aメニュー</h2>
+          </div>
+          <button id="btn-switch-menu" type="button" class="px-3 py-2 rounded-[8px] bg-[#F5F5F2] border border-[#DFDFDA] hover:bg-[#EAEAE5] active:opacity-80 text-xs font-semibold text-[#1A1A18] transition">
+            A / B 切替
+          </button>
+        </div>
+        <p class="text-[11px] text-[#6B6B65] mt-2 leading-relaxed">
+          種目ごとの評価を選んで「完了して次回へ反映」を押してください。
+        </p>
+      </div>
+
+      <!-- 種目リスト -->
+      <div id="today-exercise-list" class="space-y-2.5"></div>
+
+      <!-- 完了ボタン -->
+      <div class="pt-2">
+        <button id="btn-comple
